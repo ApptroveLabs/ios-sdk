@@ -19,7 +19,8 @@ public class AppTroveSDKConfig {
     var sdkt: String = "ios"
     var sdkVersion: String = Constants.SDK_VERSION
     var region: Region = .NONE
-    
+    var sslPinningEnabled: Bool = false
+
     private var deeplinkListener: DeepLinkListener? = nil
     
     public init(appToken: String, env: String) {
@@ -85,5 +86,18 @@ public class AppTroveSDKConfig {
     
     func getRegion() -> String {
         return self.region.rawValue
+    }
+
+    /// Enable SSL certificate pinning for all AppTrove SDK requests.
+    /// When enabled, the SDK only connects to AppTrove servers whose certificate chain
+    /// matches the pinned keys, which blocks man-in-the-middle (MITM) attacks.
+    /// Disabled by default. Call before AppTroveSDK.initialize().
+    public func setSSLPinningEnabled(_ enabled: Bool) {
+        self.sslPinningEnabled = enabled
+    }
+
+    /// Returns true if SSL certificate pinning is enabled.
+    public func isSSLPinningEnabled() -> Bool {
+        return self.sslPinningEnabled
     }
 }
