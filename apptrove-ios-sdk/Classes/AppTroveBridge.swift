@@ -79,6 +79,7 @@ public final class ObjCAppTroveSDKConfig: NSObject {
     private var sdkType = "ios"
     private var sdkVersion = Constants.SDK_VERSION
     private var region: AppTroveSDKConfig.Region = .NONE
+    private var sslPinningEnabled = false
     fileprivate var deepLinkListener: ObjCDeepLinkListener?
 
     @objc public static let ENVIRONMENT_PRODUCTION = AppTroveSDKConfig.ENVIRONMENT_PRODUCTION
@@ -112,6 +113,10 @@ public final class ObjCAppTroveSDKConfig: NSObject {
     @objc public func setRegionGlobal() { region = .GLOBAL }
     @objc public func setRegionNone() { region = .NONE }
 
+    /// SSL certificate pinning. Disabled by default. Call before initialize.
+    @objc(setSSLPinningEnabled:)
+    public func setSSLPinningEnabled(_ enabled: Bool) { sslPinningEnabled = enabled }
+
     fileprivate func makeSwiftConfig(listenerAdapter: ObjCDeepLinkListenerAdapter) -> AppTroveSDKConfig {
         let config = AppTroveSDKConfig(appToken: appToken, env: env)
         if !secretId.isEmpty || !secretKey.isEmpty {
@@ -120,6 +125,7 @@ public final class ObjCAppTroveSDKConfig: NSObject {
         config.setSDKType(sdkType: sdkType)
         config.setSDKVersion(sdkVersion: sdkVersion)
         config.setRegion(region)
+        config.setSSLPinningEnabled(sslPinningEnabled)
         if let listener = deepLinkListener {
             listenerAdapter.delegate = listener
             config.setDeeplinkListerner(listener: listenerAdapter)

@@ -270,7 +270,7 @@ public class AppTroveSDK {
             "insId": AppTroveSDK.getAppTroveId().lowercased(),
             "appKey": AppTroveSDK.getAppToken()
         ]
-        AF.request(
+        SSLPinning.session.request(
             "https://sdkr.apptrove.io/dl/resolver",
             method: .post,
             parameters: body,

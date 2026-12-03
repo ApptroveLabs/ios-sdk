@@ -151,7 +151,7 @@ import Alamofire
 
 
 class APIService {
-    var sessionManager = Session()          // Create a session manager 
+    var sessionManager: Session { SSLPinning.session } // pinned when SSL pinning is enabled
     static var shared = APIService()
 
     private func request(uri : String, method: HTTPMethod, body : [String : Any], headers : HTTPHeaders?) {
@@ -174,7 +174,7 @@ class APIService {
     @available(iOS 13.0, *)
     private func requestAsync(uri: String, method: HTTPMethod, body: [String : Any], headers: HTTPHeaders?) async throws -> Data {
         try await withUnsafeThrowingContinuation { continuation in
-            AF.request(uri, method: method, parameters: body, encoding: JSONEncoding.default, headers: headers).validate().responseData { response in
+            SSLPinning.session.request(uri, method: method, parameters: body, encoding: JSONEncoding.default, headers: headers).validate().responseData { response in
                 if let data = response.value {
                     continuation.resume(returning: data)
                     return
@@ -191,7 +191,7 @@ class APIService {
     @available(iOS 13.0, *)
         private func requestAsyncDynamicDeeplink(uri: String, method: HTTPMethod, body: [String : Any], headers: HTTPHeaders?) async throws -> Data {
             try await withUnsafeThrowingContinuation { continuation in
-                AF.request(uri, method: method, parameters: body, encoding: JSONEncoding.default, headers: headers).validate().responseData { response in
+                SSLPinning.session.request(uri, method: method, parameters: body, encoding: JSONEncoding.default, headers: headers).validate().responseData { response in
                     switch response.result {
                     case .success(let data):
                         continuation.resume(returning: data)
@@ -209,7 +209,7 @@ class APIService {
     @available(iOS 13.0, *)
     private func requestAsyncDeeplink(uri: String, method: HTTPMethod, body: [String : Any], headers: HTTPHeaders?) async throws -> InstallResponse {
         try await withUnsafeThrowingContinuation { continuation in
-            AF.request(uri, method: method, parameters: body, encoding: JSONEncoding.default, headers: headers).validate().responseData { response in
+            SSLPinning.session.request(uri, method: method, parameters: body, encoding: JSONEncoding.default, headers: headers).validate().responseData { response in
                 if let data = response.value {
                     do {
                         let installResponse = try JSONDecoder().decode(InstallResponse.self, from: data)
