@@ -401,6 +401,7 @@ public final class ObjCAppTroveSDK: NSObject {
     public static func trackAsOrganic(organic: Bool) { AppTroveSDK.trackAsOrganic(organic: organic) }
 
     @objc public static func getAppTroveId() -> String { AppTroveSDK.getAppTroveId() }
+    @objc public static func isAppTroveIdReady() -> Bool { AppTroveSDK.isAppTroveIdReady() }
     @objc public static func getAppToken() -> String { AppTroveSDK.getAppToken() }
     @objc public static func getAd() -> String { AppTroveSDK.getAd() }
     @objc public static func getAdID() -> String { AppTroveSDK.getAdID() }

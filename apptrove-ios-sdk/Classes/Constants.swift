@@ -8,7 +8,7 @@
 import Foundation
 
 class Constants {
-    static let SDK_VERSION = "2.1.4"
+    static let SDK_VERSION = "2.1.6"
     static let API_VERSION = "v1"
     static let BASE_URL = "events.apptrove.io/" + API_VERSION
     static let BASE_URL_DL = "sdkr.apptrove.io/dl"
@@ -26,6 +26,8 @@ class Constants {
     
     static let SHARED_PREF_IS_INSTALL_TRACKED = "is_install_tracked"
     static let SHARED_PREF_INSTALL_ID = "install_id"
+    // true once the server has accepted the install (not saved by SDK versions before 2.1.6)
+    static let SHARED_PREF_INSTALL_ID_CONFIRMED = "install_id_confirmed"
     static let SHARED_PREF_LAST_SESSION_TIME = "last_session_time"
     static let SHARED_PREF_LAST_SESSION_DATE = "last_session_date"
     static let SHARED_PREF_IS_SKAN_INITIALIZED = "is_skan_initialized"
