@@ -97,6 +97,13 @@ public class AppTroveSDK {
     public static func getAppTroveId() -> String {
         return CacheManager.getString(key: Constants.SHARED_PREF_INSTALL_ID)
     }
+   
+    public static func isAppTroveIdReady() -> Bool {
+        if (!shared.isInitialized) {
+            return false
+        }
+        return shared.instance.isInstallIdConfirmed()
+    }
     
     public static func setDeviceToken(deviceToken: String) {
         let getCacheToken = CacheManager.getString(key: Constants.SHARED_PREF_DEVICE_TOKEN)

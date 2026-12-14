@@ -49,4 +49,8 @@ class CacheManager {
     public static func getBool(key: String) -> Bool {
         return shared.userDefault.bool(forKey: shared.getCacheKey(key: key))
     }
+    
+    public static func hasKey(key: String) -> Bool {
+        return shared.userDefault.object(forKey: shared.getCacheKey(key: key)) != nil
+    }
 }

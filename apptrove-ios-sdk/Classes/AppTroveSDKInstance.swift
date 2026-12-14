@@ -152,8 +152,16 @@ class AppTroveSDKInstance {
         if itd == "" {
             itd = UUID().uuidString.lowercased()
             setInstallID(installID: itd)
+            CacheManager.setBool(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED, value: false)
         }
         return itd
+    }
+
+    func isInstallIdConfirmed() -> Bool {
+        if !CacheManager.hasKey(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED) {
+            return isInstallTracked()
+        }
+        return CacheManager.getBool(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED)
     }
     
     private func _sendInstall() {
@@ -248,6 +256,10 @@ class AppTroveSDKInstance {
                     do {
                         let resData = try await APIManager.doWorkInstall(workRequest: wrk)
                         if let res = try? JSONDecoder().decode(InstallResponse.self, from: resData) {
+                            // Server accepted the install: getAppTroveId() is now known to the server
+                            if res.success == true {
+                                CacheManager.setBool(key: Constants.SHARED_PREF_INSTALL_ID_CONFIRMED, value: true)
+                            }
                             Utils.campaignData(res: res)
                         } else {
                             Logger.debug(message: "Install response could not be decoded")
