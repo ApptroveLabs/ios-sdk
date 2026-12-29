@@ -40,6 +40,9 @@ class TrackierWorkRequest {
     var gender = ""
     var dob = ""
     var deeplinkUrl = ""
+    // AFF-2 Phase 2b (P2b-5b): wsid read from the "ATCB:"-prefixed pasteboard token, "" when
+    // clipboard matching is disabled or no matching token was found.
+    var clipboardToken = ""
     
     init(kind: String, appToken: String, mode: String) {
         self.kind = kind
@@ -86,6 +89,7 @@ class TrackierWorkRequest {
         dict["cphone"] = customerPhone
         dict["cname"] = customerName
         dict["iOSAttributionToken"] = appleAdsToken
+        dict["clipboardToken"] = clipboardToken
         return dict
     }
     

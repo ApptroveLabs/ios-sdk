@@ -8,6 +8,7 @@
 import Foundation
 import os
 import Alamofire
+import UIKit
 
 class TrackierSDKInstance {
     
@@ -136,6 +137,33 @@ class TrackierSDKInstance {
     //        setInstallTracked()
     //    }
     
+    // AFF-2 Phase 2b (P2b-5b, MATCH-6 candidate source): one-time, single-shot read of a wsid
+    // token that web2app-sdk may have written to the pasteboard before the user left the web
+    // page. Only ever called from trackInstall(), which itself only runs once per install
+    // (isInstallTracked() gate) — there is no polling here or anywhere else in the SDK.
+    //
+    // Safe/no-op by design in every other case:
+    //   - clipboard matching not enabled (default) -> "" without touching the pasteboard at all.
+    //   - pasteboard empty / access denied / hasStrings false -> "" (hasStrings is a presence
+    //     check only; it does not read content and so never triggers iOS's "Pasted from X" banner).
+    //   - clipboard holds a string but not ours ("ATCB:" prefix missing) -> "" (never sent/logged).
+    //
+    // Accepted, unavoidable cost (per design §2): checking the prefix requires one `.string`
+    // content read, which *can* trigger iOS 14+'s one-time "Pasted from <app>" system banner even
+    // when the string turns out not to match our prefix (the banner fires on the read itself, not
+    // on our prefix check). This is a known, accepted side effect of the advertiser explicitly
+    // opting in via setClipboardMatchEnabled(true) (AFF2-D4) — not something to suppress, and not
+    // fixable client-side without losing the ability to recognize our own token.
+    private func readClipboardToken() -> String {
+        guard config.isClipboardMatchEnabled() else {
+            return ""
+        }
+        guard UIPasteboard.general.hasStrings else {
+            return ""
+        }
+        return Utils.extractClipboardToken(from: UIPasteboard.general.string)
+    }
+
     private func trackInstall() {
         if (isInstallTracked()) {
             return
@@ -150,6 +178,7 @@ class TrackierSDKInstance {
         wrk.appleAdsToken = appleAdsToken
         wrk.dob = dob
         wrk.gender = gender
+        wrk.clipboardToken = readClipboardToken()
         DispatchQueue.global().async {
             if #available(iOS 13.0, *) {
                 Task {
