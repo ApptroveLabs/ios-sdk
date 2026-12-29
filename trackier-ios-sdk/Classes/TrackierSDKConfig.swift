@@ -19,7 +19,10 @@ public class TrackierSDKConfig {
     var sdkt: String = "ios"
     var sdkVersion: String = Constants.SDK_VERSION
     var region: Region = .NONE
-    
+    // AFF-2 Phase 2b (P2b-5b): off by default (AFF2-D4) — the advertiser must explicitly opt in
+    // via setClipboardMatchEnabled(true) before trackInstall() will ever read the pasteboard.
+    var clipboardMatchEnabled: Bool = false
+
     private var deeplinkListener: DeepLinkListener? = nil
     
     public init(appToken: String, env: String) {
@@ -85,5 +88,20 @@ public class TrackierSDKConfig {
     
     func getRegion() -> String {
         return self.region.rawValue
+    }
+
+    /**
+     * Enables matching an iOS install against a wsid token written to the system pasteboard by
+     * web2app-sdk's web-to-app flow (AFF-2 Phase 2b, MATCH-6 candidate source). Default `false`:
+     * the host app must call this explicitly to opt in. Independent of, and in addition to, the
+     * web property's own `config.pwa.clipboardToken` opt-in — both sides must be enabled for the
+     * token to be written and read.
+     */
+    public func setClipboardMatchEnabled(_ enabled: Bool) {
+        self.clipboardMatchEnabled = enabled
+    }
+
+    func isClipboardMatchEnabled() -> Bool {
+        return self.clipboardMatchEnabled
     }
 }

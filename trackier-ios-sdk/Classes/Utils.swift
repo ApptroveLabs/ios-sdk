@@ -61,6 +61,21 @@ class Utils {
         }
     }
     
+    // AFF-2 Phase 2b (P2b-5b): shared "ATCB:" prefix used by web2app-sdk when it writes the
+    // wsid token to the pasteboard. Kept here (pure, no UIKit) so it is independently testable
+    // without touching UIPasteboard.
+    static let CLIPBOARD_TOKEN_PREFIX = "ATCB:"
+
+    // Returns the wsid if `pasteboardString` carries the "ATCB:" prefix, otherwise "".
+    // Any non-matching/unrelated clipboard content (nil, empty, or a string without the
+    // prefix) safely yields "" and is never treated as a token.
+    static func extractClipboardToken(from pasteboardString: String?) -> String {
+        guard let s = pasteboardString, s.hasPrefix(CLIPBOARD_TOKEN_PREFIX) else {
+            return ""
+        }
+        return String(s.dropFirst(CLIPBOARD_TOKEN_PREFIX.count))
+    }
+
     static func createSignature(message: String, key: String) -> String {
         do {
             let bytes = try CryptoSwift.HMAC(key: key, variant: .sha2(.sha256)).authenticate(message.bytes)
